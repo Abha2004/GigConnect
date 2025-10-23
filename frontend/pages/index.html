@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GigConnect - Find Local Freelancers</title>
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+  <!-- 🌿 Navbar -->
+  <header class="navbar">
+    <div class="logo">GigConnect</div>
+    <nav class="nav-links">
+      <a href="index.html" class="active">Home</a>
+      <a href="login.html">Login</a>
+      <a href="register.html">Register</a>
+      <button id="themeToggle" class="theme-btn" title="Toggle Theme">🌙</button>
+    </nav>
+  </header>
+
+  <!-- 🌇 Hero Section -->
+  <section class="hero">
+    <div class="hero-text fade-in">
+      <h1 id="animatedTitle">Find Local Talent, Instantly.</h1>
+      <span class="hero-subtitle fade-in" id="subtitle">
+        Hire freelancers or offer your skills — locally and securely.
+      </span>
+      <p>
+        Discover, connect, and collaborate with professionals right in your community.
+      </p>
+      <div class="buttons">
+        <a href="register.html" class="btn primary">Get Started</a>
+        <a href="login.html" class="btn secondary">Login</a>
+      </div>
+    </div>
+    <div class="scroll-indicator">⬇️ Scroll Down</div>
+  </section>
+
+  <!-- 💼 Features Section -->
+  <section class="features">
+    <h2>Why Choose GigConnect?</h2>
+    <div class="feature-container">
+      <div class="feature-card fade-up">
+        <img src="../images/freelancer.svg" alt="Freelancer">
+        <h3>Showcase Your Skills</h3>
+        <p>Build a professional profile and attract clients near you.</p>
+      </div>
+      <div class="feature-card fade-up delay-1">
+        <img src="../images/client.svg" alt="Client">
+        <h3>Hire Locally</h3>
+        <p>Post jobs and hire freelancers from your community securely.</p>
+      </div>
+      <div class="feature-card fade-up delay-2">
+        <img src="../images/chat.svg" alt="Chat">
+        <h3>Real-Time Chat</h3>
+        <p>Communicate instantly with clients or freelancers via in-app chat.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ➕ Floating Action Button -->
+  <button class="fab" title="Post a Gig" onclick="window.location.href='login.html'">+</button>
+
+  <!-- ⚙️ Footer -->
+  <footer>
+    <p>© 2025 GigConnect | Empowering Local Freelancers</p>
+    <div class="footer-social">
+      <a href="#" title="Twitter"><img src="../images/twitter.svg" alt="Twitter"></a>
+      <a href="#" title="LinkedIn"><img src="../images/linkedin.svg" alt="LinkedIn"></a>
+      <a href="#" title="Instagram"><img src="../images/instagram.svg" alt="Instagram"></a>
+    </div>
+  </footer>
+
+  <script src="../js/main.js"></script>
+  <script>
+    // Typing animation
+    const title = document.getElementById("animatedTitle");
+    const text = "Find Local Talent, Instantly.";
+    let i = 0;
+    function type() {
+      if (i < text.length) {
+        title.textContent = text.substring(0, i + 1);
+        i++;
+        setTimeout(type, 60);
+      }
+    }
+    type();
+  </script>
+</body>
+</html>

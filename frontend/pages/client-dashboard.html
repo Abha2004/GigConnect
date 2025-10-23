@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Client Dashboard - GigConnect</title>
+  <link rel="stylesheet" href="../css/style.css" />
+</head>
+<body>
+  <header class="navbar">
+    <div class="logo">GigConnect</div>
+    <nav>
+      <button id="logoutBtn" class="btn">Logout</button>
+    </nav>
+  </header>
+
+  <main class="container fade-in">
+    <h2>Welcome, <span id="clientName"></span> 👋</h2>
+    <p>Post a new gig and connect with freelancers.</p>
+
+    <form id="gigForm" class="auth-card">
+      <input type="text" id="title" placeholder="Gig Title" required />
+      <textarea id="description" placeholder="Describe your gig" required></textarea>
+      <input type="text" id="skills" placeholder="Skills (comma-separated)" required />
+      <input type="number" id="budget" placeholder="Budget (₹)" required />
+      <input type="text" id="location" placeholder="Location" required />
+      <input type="text" id="deadline" placeholder="Deadline (e.g. 3 days)" required />
+      <button type="submit" class="btn primary">Post Gig</button>
+    </form>
+
+    <section id="gigList"></section>
+  </main>
+
+  <script src="../js/main.js"></script>
+  <script src="https://cdn.socket.io/4.5.4/socket.io.min.js"></script>
+  <script>
+    const token = localStorage.getItem("token");
+    const user = JSON.parse(localStorage.getItem("user"));
+    if (!token) window.location.href = "../login.html";
+
+    document.getElementById("clientName").textContent = user?.name || "Client";
+
+    // Post new gig
+    document.getElementById("gigForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const gigData = {
+        title: document.getElementById("title").value,
+        description: document.getElementById("description").value,
+        skills: document.getElementById("skills").value,
+        budget: document.getElementById("budget").value,
+        location: document.getElementById("location").value,
+        deadline: document.getElementById("deadline").value,
+      };
+
+      try {
+        const res = await fetch("http://localhost:5000/api/gigs", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify(gigData),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || "Error posting gig");
+        alert("🎉 Gig posted successfully!");
+        loadGigs();
+      } catch (err) {
+        alert("Error posting gig: " + err.message);
+      }
+    });
+
+    async function loadGigs() {
+      const res = await fetch("http://localhost:5000/api/gigs");
+      const gigs = await res.json();
+      const list = document.getElementById("gigList");
+      list.innerHTML = gigs.map((g) => `
+        <div class="gig-card fade-up">
+          <h3>${g.title}</h3>
+          <p>${g.description}</p>
+          <p><b>Budget:</b> ₹${g.budget}</p>
+          <p><b>Location:</b> ${g.location}</p>
+          <p><b>Deadline:</b> ${g.deadline}</p>
+          <button class="btn primary"
+            onclick="openChat('client_' + JSON.parse(localStorage.getItem('user'))._id + '_freelancer_' + (g.freelancerId || 'none'))">
+            💬 Chat
+          </button>
+        </div>
+      `).join("");
+    }
+
+    function openChat(roomId) {
+      window.location.href = `chat.html?room=${roomId}`;
+    }
+
+    // ✅ Real-time notifications
+    const socket = io("http://localhost:5000");
+    socket.on(`clientNotification_${user._id}`, (data) => showNotification(data.message));
+
+    function showNotification(message) {
+      const note = document.createElement("div");
+      note.className = "notification-popup";
+      note.textContent = message;
+      document.body.appendChild(note);
+      setTimeout(() => note.remove(), 4000);
+    }
+
+    document.getElementById("logoutBtn").addEventListener("click", () => {
+      localStorage.clear();
+      window.location.href = "../login.html";
+    });
+
+    loadGigs();
+  </script>
+</body>
+</html>

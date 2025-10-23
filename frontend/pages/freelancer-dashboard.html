@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Freelancer Dashboard - GigConnect</title>
+  <link rel="stylesheet" href="../css/style.css" />
+</head>
+<body>
+  <header class="navbar">
+    <div class="logo">GigConnect</div>
+    <nav>
+      <button id="logoutBtn" class="btn">Logout</button>
+    </nav>
+  </header>
+
+  <main class="container fade-in">
+    <h2>Welcome, <span id="freelancerName"></span> 👋</h2>
+    <p>Browse gigs and apply to work with local clients.</p>
+
+    <section id="gigList" class="gig-container"></section>
+  </main>
+
+  <script src="https://cdn.socket.io/4.5.4/socket.io.min.js"></script>
+  <script>
+    const token = localStorage.getItem("token");
+    const user = JSON.parse(localStorage.getItem("user"));
+    if (!token) window.location.href = "../login.html";
+
+    document.getElementById("freelancerName").textContent = user?.name || "Freelancer";
+
+    async function loadGigs() {
+      try {
+        const res = await fetch("http://localhost:5000/api/gigs");
+        const gigs = await res.json();
+
+        const list = document.getElementById("gigList");
+        if (!gigs.length) {
+          list.innerHTML = "<p>No gigs available yet.</p>";
+          return;
+        }
+
+        list.innerHTML = gigs.map((g) => `
+          <div class="gig-card fade-up">
+            <h3>${g.title}</h3>
+            <p>${g.description}</p>
+            <p><b>Budget:</b> ₹${g.budget}</p>
+            <p><b>Location:</b> ${g.location}</p>
+            <p><b>Deadline:</b> ${g.deadline}</p>
+            <p><b>Client:</b> ${g.clientId?.name || "Unknown"}</p>
+            <button class="btn primary applyBtn" data-id="${g._id}" data-client="${g.clientId?._id || ''}">Apply</button>
+            <button class="btn primary"
+              onclick="openChat('client_' + (g.clientId?._id || 'unknown') + '_freelancer_' + JSON.parse(localStorage.getItem('user'))._id)">
+              💬 Chat
+            </button>
+          </div>
+        `).join("");
+
+        document.querySelectorAll(".applyBtn").forEach((btn) => {
+          btn.addEventListener("click", async (e) => {
+            const gigId = e.target.getAttribute("data-id");
+            const clientId = e.target.getAttribute("data-client");
+            await applyForGig(gigId, clientId);
+          });
+        });
+      } catch (err) {
+        alert("Failed to load gigs: " + err.message);
+      }
+    }
+
+    async function applyForGig(gigId, clientId) {
+      try {
+        const res = await fetch(`http://localhost:5000/api/applications`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify({ gigId }),
+        });
+
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || "Error applying for gig");
+
+        alert("✅ Successfully applied for gig!");
+
+        // ✅ Notify the client in real time
+        const socket = io("http://localhost:5000");
+        socket.emit("notifyClient", {
+          clientId,
+          message: `${user.name} applied for your gig "${data.gig?.title || 'a gig'}"!`,
+        });
+      } catch (err) {
+        alert("Error applying: " + err.message);
+      }
+    }
+
+    function openChat(roomId) {
+      window.location.href = `chat.html?room=${roomId}`;
+    }
+
+    document.getElementById("logoutBtn").addEventListener("click", () => {
+      localStorage.clear();
+      window.location.href = "../login.html";
+    });
+
+    loadGigs();
+  </script>
+</body>
+</html>

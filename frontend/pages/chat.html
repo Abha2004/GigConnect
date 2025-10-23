@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chat - GigConnect</title>
+  <link rel="stylesheet" href="../css/style.css" />
+</head>
+<body>
+  <header class="navbar">
+    <div class="logo">💬 GigConnect Chat</div>
+    <div class="user-info">
+      <span id="roleIcon" class="role-icon"></span>
+      <button class="btn" onclick="goBack()">⬅ Back</button>
+    </div>
+  </header>
+
+  <main class="chat-container fade-in">
+    <div id="messages" class="messages"></div>
+    <div class="chat-input">
+      <input type="text" id="messageInput" placeholder="Type your message..." />
+      <button class="btn primary" id="sendBtn">Send</button>
+    </div>
+  </main>
+
+  <script src="https://cdn.socket.io/4.5.4/socket.io.min.js"></script>
+  <script>
+    const socket = io("http://localhost:5000");
+    const urlParams = new URLSearchParams(window.location.search);
+    const roomId = urlParams.get("room");
+    const user = JSON.parse(localStorage.getItem("user"));
+
+    if (!user || !roomId) {
+      alert("Missing user or room info");
+      window.location.href = "../login.html";
+    }
+
+    // Role icon setup
+    const roleIcon = document.getElementById("roleIcon");
+    if (user.role === "client") {
+      roleIcon.textContent = "👩‍💼";
+      roleIcon.title = "Client Account";
+    } else if (user.role === "freelancer") {
+      roleIcon.textContent = "👨‍🎨";
+      roleIcon.title = "Freelancer Account";
+    }
+    roleIcon.classList.add("online"); // show 🟢 when connected
+
+    socket.emit("joinRoom", roomId);
+
+    const messagesDiv = document.getElementById("messages");
+    const input = document.getElementById("messageInput");
+
+    socket.on("receiveMessage", (data) => {
+      const msg = document.createElement("div");
+      msg.className = data.sender === user._id ? "message own" : "message";
+      msg.textContent = data.text;
+      messagesDiv.appendChild(msg);
+      messagesDiv.scrollTop = messagesDiv.scrollHeight;
+    });
+
+    document.getElementById("sendBtn").addEventListener("click", () => {
+      const text = input.value.trim();
+      if (!text) return;
+      socket.emit("sendMessage", { room: roomId, sender: user._id, text });
+      input.value = "";
+    });
+
+    function goBack() {
+      if (user.role === "client") window.location.href = "client-dashboard.html";
+      else window.location.href = "freelancer-dashboard.html";
+    }
+  </script>
+</body>
+</html>

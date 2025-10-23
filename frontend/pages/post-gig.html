@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Post a Gig - GigConnect</title>
+  <link rel="stylesheet" href="../css/style.css" />
+</head>
+<body>
+  <header class="navbar">
+    <div class="logo">GigConnect</div>
+  </header>
+
+  <main class="auth-container fade-in">
+    <div class="auth-card enhanced-card">
+      <h2>Post a New Gig 💼</h2>
+      <p>Share details about your project and connect with freelancers.</p>
+
+      <form id="gigForm">
+        <input type="text" id="title" placeholder="Gig Title" required />
+        <textarea id="description" placeholder="Describe your gig..." required></textarea>
+        <input type="number" id="budget" placeholder="Budget (₹)" required />
+        <input type="text" id="skills" placeholder="Skills (comma-separated)" required />
+        <input type="text" id="location" placeholder="Location (e.g., Mumbai)" required />
+        <input type="text" id="deadline" placeholder="Deadline (e.g., 3 days)" required />
+        <button type="submit" class="btn primary full-width">Post Gig</button>
+      </form>
+    </div>
+  </main>
+
+  <footer><p>© 2025 GigConnect</p></footer>
+  <script src="../js/main.js"></script>
+  <script>
+    document.getElementById("gigForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const title = document.getElementById("title").value;
+      const description = document.getElementById("description").value;
+      const budget = document.getElementById("budget").value;
+      const skills = document.getElementById("skills").value;
+      const location = document.getElementById("location").value;
+      const deadline = document.getElementById("deadline").value;
+      const token = localStorage.getItem("token");
+
+      const res = await fetch("/api/gigs", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({ title, description, budget, skills, location, deadline }),
+      });
+
+      const data = await res.json();
+      if (res.ok) {
+        alert("✅ Gig Posted Successfully!");
+        window.location.href = "client-dashboard.html";
+      } else {
+        alert(data.error || "Error posting gig.");
+      }
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login - GigConnect</title>
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body class="auth-bg">
+  <header class="navbar">
+    <div class="logo">GigConnect</div>
+  </header>
+
+  <main class="auth-wrapper fade-in">
+    <div class="auth-card enhanced">
+      <h2>Welcome Back 👋</h2>
+      <p>Login to find gigs or hire local freelancers.</p>
+
+      <form onsubmit="login(event)" class="auth-form">
+        <input type="email" id="email" placeholder="Email Address" required>
+        <input type="password" id="password" placeholder="Password" required>
+        <button type="submit" class="btn primary full-width">Login</button>
+      </form>
+
+      <div class="divider">or continue with</div>
+
+      <div class="social-login">
+        <button class="btn secondary"><img src="../images/google.svg" alt="Google" width="20"> Google</button>
+        <button class="btn secondary"><img src="../images/linkedin.svg" alt="LinkedIn" width="20"> LinkedIn</button>
+      </div>
+
+      <p class="switch-page">Don’t have an account? <a href="register.html">Register</a></p>
+    </div>
+  </main>
+
+  <footer class="footer-min">
+    <p>© 2025 GigConnect</p>
+  </footer>
+
+  <script src="../js/main.js"></script>
+  <script>
+    // Simple animation for button click
+    document.querySelector(".btn.primary").addEventListener("click", (e) => {
+      e.target.classList.add("clicked");
+      setTimeout(() => e.target.classList.remove("clicked"), 400);
+    });
+  </script>
+</body>
+</html>

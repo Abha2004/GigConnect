@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>View Applicants - GigConnect</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <header class="navbar">
+    <div class="logo">GigConnect</div>
+    <nav>
+      <a href="client-dashboard.html" class="btn secondary">← Back</a>
+    </nav>
+  </header>
+
+  <main class="dashboard-container fade-in">
+    <h2>Applicants for this Gig</h2>
+    <div id="applicantsList" class="gig-list"></div>
+  </main>
+
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    const gigId = params.get("id");
+    const token = localStorage.getItem("token");
+
+    async function fetchApplicants() {
+      const res = await fetch(`/api/gigs/${gigId}/applicants`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      const data = await res.json();
+
+      const list = document.getElementById("applicantsList");
+      list.innerHTML = data.length
+        ? data.map(a => `
+          <div class="gig-card">
+            <h4>${a.freelancer.name}</h4>
+            <p><b>Skills:</b> ${a.freelancer.skills?.join(", ")}</p>
+            <p><b>Bid:</b> ₹${a.bidAmount}</p>
+            <button class="btn primary" onclick="chatWith('${a.freelancer._id}')">💬 Chat</button>
+          </div>
+        `).join('')
+        : "<p>No applicants yet.</p>";
+    }
+
+    function chatWith(id) {
+      window.location.href = `chat.html?user=${id}`;
+    }
+
+    fetchApplicants();
+  </script>
+</body>
+</html>
